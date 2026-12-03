@@ -33,20 +33,21 @@ jobs:
       - name: Run a one-line script
         run: echo Hello, world!
 
-      # Setup Miniconda
+      # Setup conda via Miniforge (runners no longer ship a bundled Miniconda)
       - name: Setup Miniconda
-        uses: conda-incubator/setup-miniconda@v2.1.1
+        uses: conda-incubator/setup-miniconda@v4
         with:
+          miniforge-version: latest
+          channels: conda-forge,bioconda
           auto-update-conda: true
 
-      # Install and run MAKEDB
+      # Install BioPython and BLAST, then run the 3D structure workflow
       - name: Install BioPython & run 3dStructureWorkflow.py
         shell: bash -l {0}
         run: |
           conda install biopython
           conda install -c bioconda blast
           python static/pyScripts/3dStructureWorkflow.py
-
       # run the test.py to get the latest SIFT and PDB FASTA files
       #- name: execute test.py script
       #  run: python test.py
@@ -71,7 +72,6 @@ jobs:
           git add -A
           git commit -m "update data" -a
           git pull --rebase origin main
-
       # push
       - name: push changes
         uses: ad-m/github-push-action@v0.6.0
